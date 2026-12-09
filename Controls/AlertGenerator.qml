@@ -25,7 +25,13 @@ Popup {
        ? (_root.edgeOf === Item.Top ? verticalMargin : Overlay.overlay.height - verticalMargin - height)
        : (_root.edgeOf === Item.TopLeft || _root.edgeOf === Item.TopRight || _root.edgeOf === Item.Top ? verticalMargin : Overlay.overlay.height - verticalMargin - height)
 
-    enter: null
+    // Reopening while the exit fade still runs stops it midway. The popup then
+    // saves that half-faded opacity and restores it after every later exit, so
+    // the enter transition has to put opacity and scale back to 1 itself.
+    enter: Transition {
+        PropertyAction { property: "opacity"; value: 1.0 }
+        PropertyAction { property: "scale"; value: 1.0 }
+    }
 
     parent: Overlay.overlay
     modal: false
