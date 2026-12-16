@@ -46,6 +46,7 @@ list(APPEND UI_QML_FILES
     Pre.qml
     Teardrop.qml
     ThemeSettings.qml
+    TextToolTipSettings.qml
 )
 
 set_source_files_properties(

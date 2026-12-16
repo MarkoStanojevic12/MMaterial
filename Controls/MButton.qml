@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls.Material
 
 import MMaterial.UI as UI
 import MMaterial.Media as Media
@@ -241,15 +240,38 @@ Rectangle {
 			color: _private.textColor
 		}
 
-		BusyIndicator{
+		// Not Qt's BusyIndicator: it repaints from the render thread, which drops every other animation in
+		// the window to 30 fps, and it never stops if it is turned off while one of its parents is hidden.
+		Loader {
+			id: _spinnerLoader
+
 			Layout.alignment: Qt.AlignCenter
 
 			Layout.preferredHeight: Math.max(_root.height * 0.7, UI.Size.pixel26)
 			Layout.preferredWidth: height
 
-			Material.accent: _title.color
-			visible: _root.isLoading
-			running: _root.isLoading
+			active: _root.isLoading
+			visible: active
+
+			sourceComponent: MCircularProgressBar {
+				id: _spinner
+
+				size: _spinnerLoader.height * 0.7
+				lineWidth: 2
+				primaryColor: _title.color
+				animationDuration: 0
+
+				// The arc is painted from onProgressChanged, which an initial value doesn't fire.
+				Component.onCompleted: _spinner.progress = 28
+
+				NumberAnimation on rotation {
+					from: 0
+					to: 360
+					duration: 900
+					loops: Animation.Infinite
+					running: _spinner.visible
+				}
+			}
 		}
 	}
 
