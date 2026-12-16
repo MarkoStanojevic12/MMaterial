@@ -9,7 +9,17 @@ Text {
     property string tooltipText: _root.text
     property bool showTooltip: _root.truncated
 
-    property alias tooltip: tooltip
+    // The popup is built the first time it is shown and then kept, so its exit fade still
+    // plays: a view full of texts that are never hovered creates no popups at all.
+    property UI.TextToolTipSettings tooltip: UI.TextToolTipSettings {
+        id: _tooltip
+
+        text: _root.tooltipText
+        visible: _hoverHandler.hovered && _root.showTooltip
+
+        onVisibleChanged: if (_tooltip.visible) _tooltipLoader.active = true
+        Component.onCompleted: if (_tooltip.visible) _tooltipLoader.active = true
+    }
     property alias hovered: _hoverHandler.hovered
 
 	color: UI.Theme.text.primary
@@ -21,11 +31,16 @@ Text {
         enabled: _root.showTooltip
     }
 
-	Controls.MToolTip {
-        id: tooltip
+    Loader {
+        id: _tooltipLoader
 
-        visible: _hoverHandler.hovered && _root.showTooltip
-        text: _root.tooltipText
-        delay: 300
+        active: false
+
+        sourceComponent: Controls.MToolTip {
+            parent: _root
+            text: _tooltip.text
+            delay: _tooltip.delay
+            visible: _tooltip.visible
+        }
     }
 }

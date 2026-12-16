@@ -138,6 +138,8 @@ Item {
 		color: UI.Theme.primary.main.toString()
     }
 
+    // No Animator types here: a looping Animator keeps the render thread drawing on its own,
+    // and every other GUI-thread animation in the window then only updates every second vsync.
 	ParallelAnimation {
 		id: animation
 
@@ -147,9 +149,10 @@ Item {
 		running: root.visible
 
         SequentialAnimation {
-            ScaleAnimator {
+            NumberAnimation {
                 id: scaleAnimator1
                 target: _logo
+                property: "scale"
 
                 from: 1
                 to: 0.75
@@ -157,9 +160,10 @@ Item {
                 easing.type: Easing.InOutQuart
             }
 
-            ScaleAnimator {
+            NumberAnimation {
                 id: scaleAnimator2
                 target: _logo
+                property: "scale"
 
                 from: 0.75
                 to: 1
@@ -170,32 +174,36 @@ Item {
 
         SequentialAnimation {
             ParallelAnimation {
-                ScaleAnimator {
+                NumberAnimation {
                     target: thinRect
+                    property: "scale"
 
                     from: 1
                     to: 0.6
                     duration: scaleAnimator1.duration
                     easing.type: Easing.InOutQuart
                 }
-                ScaleAnimator {
+                NumberAnimation {
                     target: thickRect
+                    property: "scale"
 
                     from: 1
                     to: 1.3
                     duration: scaleAnimator1.duration
                     easing.type: Easing.InOutQuart
                 }
-                OpacityAnimator {
+                NumberAnimation {
                     target: _logo
+                    property: "opacity"
 
                     from: 1
                     to: 0.45
                     duration: scaleAnimator1.duration
                     easing.type: scaleAnimator1.easing.type
                 }
-                OpacityAnimator {
+                NumberAnimation {
                     target: thinRect
+                    property: "opacity"
 
                     from: 0.1
                     to: 0.45
@@ -205,32 +213,36 @@ Item {
             }
 
             ParallelAnimation {
-                ScaleAnimator {
+                NumberAnimation {
                     target: thinRect
+                    property: "scale"
 
                     from: 0.6
                     to: 1
                     duration: scaleAnimator2.duration
                     easing.type: Easing.InOutQuart
                 }
-                ScaleAnimator {
+                NumberAnimation {
                     target: thickRect
+                    property: "scale"
 
                     from: 1.3
                     to: 1
                     duration: scaleAnimator2.duration
                     easing.type: Easing.InOutQuart
                 }
-                OpacityAnimator {
+                NumberAnimation {
                     target: _logo
+                    property: "opacity"
 
                     from: 0.45
                     to: 1
                     duration: scaleAnimator2.duration
                     easing.type: scaleAnimator2.easing.type
                 }
-                OpacityAnimator {
+                NumberAnimation {
                     target: thinRect
+                    property: "opacity"
 
                     from: 0.45
                     to: 0.1
@@ -240,8 +252,9 @@ Item {
             }
         }
 
-        RotationAnimator {
+        NumberAnimation {
             target: thickRect
+            property: "rotation"
 
             from: 0
             to: 360
@@ -249,8 +262,9 @@ Item {
             easing.type: Easing.InOutQuart
         }
 
-        RotationAnimator {
+        NumberAnimation {
             target: thinRect
+            property: "rotation"
 
             from: 0
             to: -360
