@@ -19,8 +19,12 @@ Slider {
     focus: false
     from: 0
     to: 100
+    stepSize: 1
+
+    Accessible.name: qsTr("Opacity")
 
     onValueChanged: if (root.pressed) root.colorPickerController.color.a = value / 100
+    onMoved: if (!root.pressed) root.colorPickerController.color.a = root.value / 100
     onPressedChanged: {
         if (!pressed) {
             root.editFinished()
@@ -39,7 +43,7 @@ Slider {
 
         border {
             width: UI.Size.pixel2
-            color: UI.Theme.other.divider
+            color: root.visualFocus ? UI.Theme.primary.main : UI.Theme.other.divider
         }
 
         Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuart } }

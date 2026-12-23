@@ -14,11 +14,36 @@ Item {
     property bool interactive: false
     property bool hoverable: false
     property bool containsMouse: _root.hoverable ? hoverHandler.hovered : false
+    property string accessibleName: ""
 
     signal clicked
 
+    function press() : bool {
+        if (!_root.interactive || !_root.enabled || !_root.visible)
+            return false
+        _root.clicked();
+        return true
+    }
+
     implicitHeight: size
     implicitWidth: size
+
+    focusPolicy: _root.interactive ? Qt.TabFocus : Qt.NoFocus
+
+    Accessible.role: _root.interactive ? Accessible.Button : Accessible.Graphic
+    Accessible.name: _root.accessibleName
+    Accessible.ignored: !_root.interactive && _root.accessibleName === ""
+    Accessible.onPressAction: _root.press()
+
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)
+            event.accepted = event.isAutoRepeat || _root.press()
+    }
+
+    UI.FocusRing {
+        targetRadius: _root.width / 2
+        gap: UI.Size.pixel2
+    }
 
     states: [
         State {
@@ -51,7 +76,7 @@ Item {
         gesturePolicy: TapHandler.ReleaseWithinBounds
         cursorShape: containsMouse && _root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
 
-        onTapped: if(_root.interactive){ _root.clicked(); }
+        onTapped: _root.press()
     }
 
     Item {

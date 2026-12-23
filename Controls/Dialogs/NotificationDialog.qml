@@ -253,6 +253,7 @@ Item {
 
         Dialogs.Dialog.DialogButton {
             text: _root._index < _root._total - 1 ? qsTr("Next") : qsTr("Close")
+            focus: true
 
             onClicked: _root._advance()
         }

@@ -17,6 +17,27 @@ Rectangle {
 
     signal clicked
 
+    function toggle() : bool {
+        if (!_root.enabled || !_root.visible || !mouseArea.enabled)
+            return false
+        _root.clicked();
+        if(!_root.customCheckImplementation)
+            _root.checked = !_root.checked;
+        return true
+    }
+
+    focusPolicy: Qt.TabFocus
+
+    Accessible.role: Accessible.Button
+    Accessible.checkable: !_root.customCheckImplementation
+    Accessible.checked: _root.checked
+    Accessible.onPressAction: _root.toggle()
+
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)
+            event.accepted = event.isAutoRepeat || _root.toggle()
+    }
+
 	radius: UI.Size.pixel8
     opacity: mouseArea.pressed ? 0.7 : 1 //TODO replace with ripple effect when OpacityMask is fixed in Qt6
 	border.width: UI.Size.pixel1
@@ -92,11 +113,12 @@ Rectangle {
         hoverEnabled: true
         cursorShape: containsMouse ? Qt.PointingHandCursor : Qt.ArrowCursor
 
-        onClicked: {
-            _root.clicked();
-            if(!_root.customCheckImplementation)
-                _root.checked = !_root.checked;
-        }
+        onClicked: _root.toggle()
+    }
+
+    UI.FocusRing {
+        targetRadius: _root.radius
+        ringColor: _root.accent.main
     }
 
     Item {

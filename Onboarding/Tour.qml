@@ -605,6 +605,7 @@ Item {
                             size: UI.Size.pixel16
                             color: UI.Theme.text.secondary
                             interactive: true
+                            accessibleName: qsTr("Close tour")
 
                             onClicked: root.stop()
                         }

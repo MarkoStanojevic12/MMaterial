@@ -16,6 +16,8 @@ Slider {
     value: internal.value
     focus: false
 
+    Accessible.name: qsTr("Hue")
+
     onValueChanged: internal.value = value
     onPressedChanged: {
         if (!pressed) {
@@ -34,7 +36,7 @@ Slider {
         scale: root.pressed ? 0.9 : 1
         border {
             width: UI.Size.pixel2
-            color: UI.Theme.other.divider
+            color: root.visualFocus ? UI.Theme.primary.main : UI.Theme.other.divider
         }
 
         Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuart } }

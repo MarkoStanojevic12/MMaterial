@@ -57,6 +57,13 @@ Rectangle {
 	signal rightClicked
 	signal pressAndHold
 
+	function press() : bool {
+		if (!_root.enabled || !_root.visible || _root.isLoading || !_root.mouseArea.enabled)
+			return false
+		_root.clicked()
+		return true
+	}
+
 	enum Type {
 		Contained,
 		Outlined,
@@ -72,7 +79,17 @@ Rectangle {
 	opacity: mouseArea.pressed ? 0.7 : 1 //TODO replace with ripple effect when OpacityMask is fixed in Qt6
 	color: _private.backgroundColor
 	border.color: _private.borderColor
-	focusPolicy: Qt.ClickFocus
+	// A button with its mouse area off is a label (sidebar chips and the like), not a Tab stop.
+	focusPolicy: _root.mouseArea.enabled ? Qt.StrongFocus : Qt.NoFocus
+
+	Accessible.role: Accessible.Button
+	Accessible.name: _root.text
+	Accessible.onPressAction: _root.press()
+
+	Keys.onPressed: event => {
+		if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)
+			event.accepted = event.isAutoRepeat || _root.press()
+	}
 
 	state: "contained"
 	states: [
@@ -149,6 +166,11 @@ Rectangle {
 
 	Behavior on implicitWidth {
 		NumberAnimation { duration: 200; easing.type: Easing.InOutQuad }
+	}
+
+	UI.FocusRing {
+		targetRadius: _root.radius
+		ringColor: _root.accent.main
 	}
 
 	Rectangle {

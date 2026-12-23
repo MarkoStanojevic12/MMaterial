@@ -8,6 +8,7 @@ Rectangle {
     property bool containsMouse: _mouseArea.containsMouse
     property alias mouseArea: _mouseArea
     property bool selected: ListView.isCurrentItem
+    readonly property UI.FocusRing focusRing: _focusRing
 
     signal clicked
     signal doubleClicked
@@ -15,6 +16,10 @@ Rectangle {
     opacity: 1
     radius: 8
     color: UI.Theme.background.main
+
+    Accessible.role: Accessible.ListItem
+    Accessible.selected: _root.selected
+    Accessible.onPressAction: _root.clicked()
 
     onClicked: {
         if(typeof index !== "undefined" && ListView.view)
@@ -70,5 +75,16 @@ Rectangle {
 
         onClicked: _root.clicked()
         onDoubleClicked: _root.doubleClicked()
+    }
+
+    // The item is not a Tab stop: its list is, and the ring marks the list's current item.
+    UI.FocusRing {
+        id: _focusRing
+
+        visible: _root.ListView.view
+                 ? _root.selected && _root.ListView.view.activeFocus && UI.FocusTracker.keyboardFocus
+                 : _root.activeFocus && UI.FocusTracker.keyboardFocus
+        targetRadius: _root.radius
+        gap: 0
     }
 }

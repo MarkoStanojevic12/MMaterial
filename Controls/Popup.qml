@@ -13,6 +13,9 @@ T.Popup {
     implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset,
                              contentHeight + topPadding + bottomPadding)
 
+    // Without focus a popup ignores Escape and leaves the keyboard on the view behind it.
+    focus: true
+
     background: Rectangle {
 		radius: UI.Size.pixel6
 		implicitWidth:  UI.Size.scale * 420

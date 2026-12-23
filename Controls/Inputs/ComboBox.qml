@@ -102,6 +102,14 @@ T.ComboBox {
 		}
 	}
 
+	// Interactive by default but mostly decoration; only a named icon does something and is a Tab stop.
+	Binding {
+		target: _leftIcon.item
+		property: "focusPolicy"
+		value: _leftIcon.interactive && _leftIcon.accessibleName !== "" ? Qt.TabFocus : Qt.NoFocus
+		when: !!_leftIcon.item
+	}
+
 	background: Inputs.InputsBackground {
 		id: bg
 
@@ -175,6 +183,8 @@ T.ComboBox {
 		verticalPadding: UI.Size.pixel8
 
 		y: root.height + 1
+		// A Menu takes focus and only navigates its own items, never the combo's rows; the combo handles the keys.
+		focus: false
 		closePolicy: Controls.Menu.CloseOnEscape | Controls.Menu.CloseOnReleaseOutsideParent
 
 		onAboutToShow: root.down = true

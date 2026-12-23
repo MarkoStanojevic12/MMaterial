@@ -47,6 +47,7 @@ list(APPEND UI_QML_FILES
     Teardrop.qml
     ThemeSettings.qml
     TextToolTipSettings.qml
+    FocusRing.qml
 )
 
 set_source_files_properties(
@@ -74,6 +75,9 @@ qt_add_qml_module(UILib
         ${QML_UI_SINGLETONS}
         ${UI_QML_FILES}
 
+    SOURCES
+        src/FocusTracker.h src/FocusTracker.cpp
+
     RESOURCES
         ${UI_FONTS}
 )
@@ -82,6 +86,10 @@ set_target_properties(UILib PROPERTIES AUTOMOC ON)
 target_link_libraries(UILib PRIVATE Qt6::Quick)
 
 target_compile_definitions(UILib PRIVATE QT_QUICKCONTROLS_MATERIAL_STYLE)
+
+target_include_directories(UILib PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/
+)
 
 add_subdirectory(Animations)
 add_subdirectory(Misc)

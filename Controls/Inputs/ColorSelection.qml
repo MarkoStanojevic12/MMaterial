@@ -13,8 +13,31 @@ GridView {
     signal clicked(color color, int index, var mouseEvent)
     signal doubleClicked(color color)
 
+    function activateCurrent(button: int) : void {
+        const item = root.itemAtIndex(root.currentIndex)
+        if (item)
+            root.clicked(item.selectionColor, root.currentIndex, { button: button })
+    }
+
     implicitHeight: root.count > 8 ? cellHeight * 2 : cellHeight
     interactive: false
+    activeFocusOnTab: root.count > 0
+    keyNavigationEnabled: true
+
+    Accessible.role: Accessible.List
+    Accessible.name: qsTr("Recent colours")
+
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
+            if (!event.isAutoRepeat)
+                root.activateCurrent(Qt.LeftButton)
+            event.accepted = true
+        } else if (event.key === Qt.Key_Menu || (event.key === Qt.Key_F10 && (event.modifiers & Qt.ShiftModifier))) {
+            if (!event.isAutoRepeat)
+                root.activateCurrent(Qt.RightButton)
+            event.accepted = true
+        }
+    }
 
     cellWidth: root.width / 8
     cellHeight: cellWidth
@@ -58,6 +81,12 @@ GridView {
             }
 
             Behavior on scale { NumberAnimation { duration: 250; easing.type: Easing.OutQuart } }
+
+            UI.FocusRing {
+                visible: delegateRoot.GridView.isCurrentItem && root.activeFocus && UI.FocusTracker.keyboardFocus
+                targetRadius: circle.radius
+                gap: UI.Size.pixel2
+            }
 
             MouseArea {
                 id: mouseArea
