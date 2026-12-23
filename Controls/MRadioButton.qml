@@ -12,6 +12,10 @@ Checkable {
 	implicitHeight: UI.Size.pixel24
     implicitWidth: implicitHeight + (_label.visible ? (_label.anchors.leftMargin + _label.implicitWidth) : 0)
 
+    Accessible.role: Accessible.RadioButton
+    Accessible.name: _root.text
+    focusRing.targetRadius: _root.height / 2
+
     Rectangle {
         id: _radioButton
 

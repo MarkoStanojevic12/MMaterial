@@ -12,6 +12,9 @@ Checkable {
     property alias text: _label.text
     property alias label: _label
 
+    Accessible.name: _root.text
+    focusRing.targetRadius: _root.height / 2
+
     implicitWidth: _switch.width + _label.anchors.leftMargin + _label.implicitWidth
     implicitHeight: {
 		if(size == UI.Size.Grade.M)

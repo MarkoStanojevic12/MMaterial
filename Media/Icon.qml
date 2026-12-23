@@ -17,6 +17,8 @@ Loader {
 
     property bool interactive: false
     property bool hoverable: false
+    // Names an interactive icon for screen readers, which can't read a glyph.
+    property string accessibleName: ""
 
     signal clicked
 
@@ -39,6 +41,7 @@ Loader {
             color: _root.color
             interactive: _root.interactive
             hoverable: _root.hoverable
+            accessibleName: _root.accessibleName
 
             onClicked: _root.clicked()
         }
@@ -53,6 +56,7 @@ Loader {
             color: _root.color
             interactive: _root.interactive
             hoverable: _root.hoverable
+            accessibleName: _root.accessibleName
 
             onClicked: _root.clicked()
         }

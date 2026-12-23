@@ -34,6 +34,8 @@ Popup {
     }
 
     parent: Overlay.overlay
+    // A toast must not take the keys from whatever the user is typing into.
+    focus: false
     modal: false
     dim: false
     closePolicy: Popup.NoAutoClose

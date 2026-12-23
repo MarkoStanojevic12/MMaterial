@@ -151,6 +151,7 @@ Inputs.ComboBox {
 
 					xButton {
 						visible: root.showCloseButtons
+						accessibleName: qsTr("Remove %1").arg(name)
 						onClicked: {
 							checkedElements.removeByName(name)
 						}

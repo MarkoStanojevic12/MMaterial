@@ -40,6 +40,9 @@ Rectangle {
 
     radius: 8
 
+    Accessible.role: Accessible.AlertMessage
+    Accessible.name: _root.text
+
     Behavior on color { ColorAnimation { duration: 270; easing.type: Easing.InOutQuad } }
     Behavior on border.color { ColorAnimation { duration: 270; easing.type: Easing.InOutQuad } }
 
@@ -169,6 +172,7 @@ Rectangle {
             size: UI.Size.pixel18
 			iconData: Media.Icons.light.close
             interactive: true
+            accessibleName: qsTr("Close")
             color: _private.animatedIconColor
 
             onClicked: _root.close()

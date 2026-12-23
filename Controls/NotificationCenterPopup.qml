@@ -77,9 +77,14 @@ Controls.Popup {
         }
 
         RowLayout {
+            id: _severityFilters
+
             Layout.fillWidth: true
             spacing: UI.Size.pixel4
             visible: Controls.NotificationCenter.severities.length > 1
+
+            Keys.onLeftPressed: event => event.accepted = UI.FocusTracker.moveFocus(_severityFilters, false)
+            Keys.onRightPressed: event => event.accepted = UI.FocusTracker.moveFocus(_severityFilters, true)
 
             Controls.MButton {
                 id: _allSeveritiesButton
@@ -104,6 +109,7 @@ Controls.Popup {
                 orientation: ListView.Horizontal
                 spacing: UI.Size.pixel4
                 clip: true
+                keyNavigationEnabled: false
                 model: Controls.NotificationCenter.severities
 
                 Controls.ScrollBar.horizontal: Controls.ScrollBar {}
@@ -112,9 +118,12 @@ Controls.Popup {
                     id: _severityButton
 
                     required property var modelData
+                    required property int index
 
                     readonly property bool selected:
                         Controls.NotificationCenter.severityFilter === _severityButton.modelData.severity
+
+                    onActiveFocusChanged: if (_severityButton.activeFocus) _severityList.positionViewAtIndex(_severityButton.index, ListView.Contain)
 
                     height: _severityList.height
                     size: UI.Size.Grade.S
@@ -151,6 +160,10 @@ Controls.Popup {
                 clip: true
                 spacing: UI.Size.pixel12
                 model: Controls.NotificationCenter
+                keyNavigationEnabled: false
+
+                Keys.onUpPressed: event => event.accepted = UI.FocusTracker.moveFocus(_list, false)
+                Keys.onDownPressed: event => event.accepted = UI.FocusTracker.moveFocus(_list, true)
 
                 Controls.ScrollBar.vertical: Controls.ScrollBar {}
 
@@ -276,14 +289,16 @@ Controls.Popup {
                         }
                     }
 
-                    Item {
+                    FocusScope {
                         id: _actionStrip
 
                         readonly property real actionWidth: UI.Size.pixel56
                         readonly property int actionCount: 1 + _extraActions.count
                         readonly property real revealedWidth: actionCount * actionWidth
 
-                        property real revealAmount: _rowHover.hovered ? revealedWidth : 0
+                        property real revealAmount: _rowHover.hovered || _actionStrip.activeFocus ? revealedWidth : 0
+
+                        onActiveFocusChanged: if (_actionStrip.activeFocus) _list.positionViewAtIndex(_entry.index, ListView.Contain)
 
                         width: revealedWidth
                         height: _entry.height
@@ -308,11 +323,16 @@ Controls.Popup {
                                 color: UI.Theme.error.contrastText.toString()
                             }
 
-                            MouseArea {
+                            Controls.ClickArea {
                                 anchors.fill: _deleteAction
-                                cursorShape: Qt.PointingHandCursor
+                                accessibleName: qsTr("Delete notification")
+                                focusRing {
+                                    targetRadius: UI.Size.pixel4
+                                    gap: -UI.Size.pixel4
+                                    ringColor: UI.Theme.error.contrastText
+                                }
 
-                                onClicked: Controls.NotificationCenter.removeAt(_entry.index)
+                                onActivated: Controls.NotificationCenter.removeAt(_entry.index)
                             }
                         }
 
@@ -344,11 +364,16 @@ Controls.Popup {
                                     color: _extraAction.accentPalette.contrastText.toString()
                                 }
 
-                                MouseArea {
+                                Controls.ClickArea {
                                     anchors.fill: _extraAction
-                                    cursorShape: Qt.PointingHandCursor
+                                    accessibleName: _extraAction.modelData.accessibleName ?? ""
+                                    focusRing {
+                                        targetRadius: UI.Size.pixel4
+                                        gap: -UI.Size.pixel4
+                                        ringColor: _extraAction.accentPalette.contrastText
+                                    }
 
-                                    onClicked: _extraAction.modelData.trigger(_entry.notification)
+                                    onActivated: _extraAction.modelData.trigger(_entry.notification)
                                 }
                             }
                         }

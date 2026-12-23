@@ -45,9 +45,51 @@ Item {
 
     signal clicked
 
+    function revealInView() : void {
+        if (_root.ListView.view)
+            _root.ListView.view.positionViewAtIndex(_root.index, ListView.Contain)
+    }
+
+    // The sidebar is one stop in the Tab chain: arrows walk its items, Tab goes past all of them.
+    function leaveSidebar(forward: bool) : bool {
+        const list = _root.ListView.view ?? _root
+        const start = _root.Window.activeFocusItem
+        const inside = item => {
+            for (let p = item; p; p = p.parent) {
+                if (p === list)
+                    return true
+            }
+            return false
+        }
+
+        if (!start)
+            return false
+
+        let next = start.nextItemInFocusChain(forward)
+        while (next && next !== start && inside(next))
+            next = next.nextItemInFocusChain(forward)
+
+        if (!next || next === start || inside(next))
+            return false
+
+        next.forceActiveFocus(forward ? Qt.TabFocusReason : Qt.BacktabFocusReason)
+        return true
+    }
+
     height: _root.hidden ? 0 : (_listView.height + _listView.anchors.topMargin + _mainItem.height)
     width: ListView.view ? ListView.view.width : 0
     clip: true
+
+    Keys.onUpPressed: event => {
+        UI.FocusTracker.moveFocus(_root.ListView.view ?? _root, false)
+        event.accepted = true
+    }
+    Keys.onDownPressed: event => {
+        UI.FocusTracker.moveFocus(_root.ListView.view ?? _root, true)
+        event.accepted = true
+    }
+    Keys.onTabPressed: event => event.accepted = _root.leaveSidebar(true)
+    Keys.onBacktabPressed: event => event.accepted = _root.leaveSidebar(false)
 
     states: [
         State{
@@ -82,6 +124,19 @@ Item {
         width: _root.width
 
         customCheckImplementation: true
+        focusPolicy: _root.hidden ? Qt.NoFocus : Qt.TabFocus
+        // The delegate and the list clip, so the ring sits on the item's edge rather than around it.
+        focusRing {
+            targetRadius: _checkableBackground.radius
+            gap: 0
+        }
+
+        Accessible.role: Accessible.PageTab
+        Accessible.name: _title.text
+        Accessible.checkable: false
+        Accessible.selected: _root.checked
+
+        onActiveFocusChanged: if (_mainItem.activeFocus) _root.revealInView()
 
         onClicked: {
             if (_root.model && _root.model.length > 0) {
@@ -327,15 +382,22 @@ Item {
             }
 
 
-            MouseArea {
+            Controls.ClickArea {
                 id: _subItemMouseArea
 
                 anchors.fill: _subItem
 
                 hoverEnabled: _subItem.enabled
-                cursorShape: Qt.PointingHandCursor
+                focusPolicy: _root.isOpen && !_root.hidden ? Qt.TabFocus : Qt.NoFocus
+                accessibleName: _subItem.text
+                focusRing {
+                    targetRadius: _subItem.radius
+                    gap: 0
+                }
 
-                onClicked: {
+                onActiveFocusChanged: if (_subItemMouseArea.activeFocus) _root.revealInView()
+
+                onActivated: {
 					_listView.currentIndex = _root.index;
 					_root.selectItem(_subItem.index);
 					_subItem.modelData.onClicked();

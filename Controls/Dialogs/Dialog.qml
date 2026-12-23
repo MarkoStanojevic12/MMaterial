@@ -49,6 +49,9 @@ T.Dialog {
     padding: UI.Size.pixel24
     spacing: 0
 
+    // Without focus a dialog ignores Escape and leaves the keyboard on the view behind it.
+    focus: true
+
     enter: Transition {
         NumberAnimation { property: "scale"; from: 0.9; to: 1.0; easing.type: Easing.OutQuint; duration: 220 }
         NumberAnimation { property: "opacity"; from: 0.0; to: 1.0; easing.type: Easing.OutCubic; duration: 150 }
@@ -78,6 +81,7 @@ T.Dialog {
             size: UI.Size.pixel12
 			color: UI.Theme.text.primary.toString()
             interactive: true
+            accessibleName: qsTr("Close")
 
             anchors {
                 right: bgRoot.right;

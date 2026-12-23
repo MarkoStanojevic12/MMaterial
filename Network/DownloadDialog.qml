@@ -150,6 +150,7 @@ Dialogs.Dialog {
 					iconData: Media.Icons.light.close
 					size: UI.Size.pixel12
 					interactive: true
+					accessibleName: qsTr("Remove download")
 					enabled: !removeAnimation.running
 					visible: !root.modal
 
@@ -182,6 +183,15 @@ Dialogs.Dialog {
 							size: UI.Size.Grade.S
 							accent: delRoot.accent
 
+							Accessible.name: {
+								switch (delRoot.state) {
+								case "downloading": return qsTr("Pause download")
+								case "paused":
+								case "failed": return qsTr("Resume download")
+								default: return delRoot.fileName
+								}
+							}
+
 							icon {
 								iconData: Media.Icons.light.download
 								rotation: 0
@@ -203,6 +213,8 @@ Dialogs.Dialog {
 							visible: scale > 0
 							scale: delRoot.state === "downloaded"
 
+							Accessible.name: qsTr("Open file")
+
 							icon {
 								iconData: Media.Icons.light.openInNew
 								rotation: 0
@@ -213,7 +225,7 @@ Dialogs.Dialog {
 							Behavior on scale { UI.EasedAnimation { duration: 400 } }
 
 							Controls.MToolTip {
-								visible: openFolderButton.mouseArea.containsMouse
+								visible: openFolderButton.mouseArea.containsMouse || (openFolderButton.activeFocus && UI.FocusTracker.keyboardFocus)
 								text: delRoot.fileFullName
 								delay: 500
 							}

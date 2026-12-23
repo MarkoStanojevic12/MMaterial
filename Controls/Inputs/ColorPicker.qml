@@ -167,6 +167,7 @@ Dialogs.Dialog {
                 value: internal.color.hsvHue
 
                 onValueChanged: if (hueSlider.pressed) internal.color.hsvHue = value
+                onMoved: if (!hueSlider.pressed) internal.color.hsvHue = hueSlider.value
             }
 
             OpacitySlider {
@@ -204,6 +205,8 @@ Dialogs.Dialog {
 					rightPadding: UI.Size.pixel6
 					text: internal.color.toString().toUpperCase().replace(/\s/g, '')
 					font.pixelSize: UI.Size.pixel16
+
+					Accessible.name: qsTr("Hex colour")
 
 					onEditingFinished: internal.color = `#${text}`
 					onActiveFocusChanged: if (hexField.activeFocus) hexField.selectAll()
@@ -251,6 +254,10 @@ Dialogs.Dialog {
 						font: hexField.font
                         selectByMouse: true
 						selectionColor: hexField.selectionColor
+                        activeFocusOnTab: true
+
+                        Accessible.role: Accessible.EditableText
+                        Accessible.name: qsTr("Opacity in percent")
 
                         onEditingFinished: internal.color.a = (parseInt(opacityInput.text) / 100)
                         onActiveFocusChanged: if (activeFocus) opacityInput.selectAll()
@@ -273,6 +280,7 @@ Dialogs.Dialog {
                     size: UI.Size.pixel24
 					color: UI.Theme.text.primary.toString()
                     interactive: true
+                    accessibleName: qsTr("Pick a colour from the screen")
                     iconData: Media.Icons.light.colorize
                     visible: Qt.platform.os === "windows"
 

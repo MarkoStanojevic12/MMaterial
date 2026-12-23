@@ -87,6 +87,22 @@ T.TextField {
 		}
 	}
 
+	// Both icons are interactive by default, mostly as decoration. Only one with an accessibleName
+	// does something, so only that one is a Tab stop.
+	Binding {
+		target: _leftIcon.item
+		property: "focusPolicy"
+		value: _leftIcon.interactive && _leftIcon.accessibleName !== "" ? Qt.TabFocus : Qt.NoFocus
+		when: !!_leftIcon.item
+	}
+
+	Binding {
+		target: _rightIcon.item
+		property: "focusPolicy"
+		value: _rightIcon.interactive && _rightIcon.accessibleName !== "" ? Qt.TabFocus : Qt.NoFocus
+		when: !!_rightIcon.item
+	}
+
 	background: InputsBackground {
 		id: bg
 

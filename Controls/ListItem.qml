@@ -15,6 +15,8 @@ AbstractListItem{
 
 	height: UI.Size.pixel46
 
+    Accessible.name: _title.text
+
     RowLayout {
         id: _mainLayout
 

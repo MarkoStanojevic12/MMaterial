@@ -19,6 +19,9 @@ AbstractListItem{
 
     containsMouse: mouseArea.containsMouse || _icon.containsMouse
 
+    Accessible.name: _title.text
+    Accessible.description: _subtitle.text
+
     RowLayout {
         id: _mainLayout
 

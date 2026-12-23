@@ -82,6 +82,7 @@ T.MenuItem {
 		y: control.topPadding + (control.availableHeight - height) / 2
 
         theme: control.theme
+		focusPolicy: Qt.NoFocus
 		visible: control.checkable
 		checked: control.checked
 		customCheckImplementation: true

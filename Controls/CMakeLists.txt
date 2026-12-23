@@ -45,6 +45,7 @@ list(APPEND CONTROLS_QML_FILES
     ScrollView.qml
     Chip.qml
     Stepper.qml
+    ClickArea.qml
 )
 
 qt_add_qml_module(ControlsLib
