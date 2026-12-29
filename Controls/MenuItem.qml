@@ -74,24 +74,34 @@ T.MenuItem {
         }
     }
 
-	indicator: MCheckbox {
+	indicator: Item {
+		id: indicatorRoot
+
 		implicitHeight: UI.Size.pixel20
 		implicitWidth: UI.Size.pixel20
 
 		x: control.mirrored ? control.leftPadding : control.width - width - control.horizontalPadding * 2
 		y: control.topPadding + (control.availableHeight - height) / 2
 
-        theme: control.theme
-		focusPolicy: Qt.NoFocus
 		visible: control.checkable
-		checked: control.checked
-		customCheckImplementation: true
 
-        onClicked: {
-            control.checked = !control.checked
-            control.toggled()
-        }
-    }
+		Loader {
+			anchors.fill: indicatorRoot
+			active: control.checkable
+
+			sourceComponent: MCheckbox {
+				theme: control.theme
+				focusPolicy: Qt.NoFocus
+				checked: control.checked
+				customCheckImplementation: true
+
+				onClicked: {
+					control.checked = !control.checked
+					control.toggled()
+				}
+			}
+		}
+	}
 
 	arrow: Media.Icon {
         x: control.mirrored ? control.leftPadding : control.width - width - control.padding * 2

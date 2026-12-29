@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 
@@ -79,6 +81,7 @@ Rectangle {
 	opacity: mouseArea.pressed ? 0.7 : 1 //TODO replace with ripple effect when OpacityMask is fixed in Qt6
 	color: _private.backgroundColor
 	border.color: _private.borderColor
+	border.width: _root.type == MButton.Type.Outlined || _root.type == MButton.Type.Custom ? 1 : 0
 	// A button with its mouse area off is a label (sidebar chips and the like), not a Tab stop.
 	focusPolicy: _root.mouseArea.enabled ? Qt.StrongFocus : Qt.NoFocus
 
@@ -91,77 +94,62 @@ Rectangle {
 			event.accepted = event.isAutoRepeat || _root.press()
 	}
 
-	state: "contained"
-	states: [
-		State{
-			when: _root.type == MButton.Type.Contained
-			name: "contained"
-			PropertyChanges { target: _root; border.width: 0 }
-			PropertyChanges {
-				target: _private;
-				containsMouseColor: _root.accent.dark
-				backgroundColor: _root.enabled ? (mouseArea.containsMouse ? _private.containsMouseColor : _root.accent.main) : UI.Theme.action.disabledBackground
-				textColor: _root.enabled ? _root.accent.contrastText : UI.Theme.action.disabled
-				borderColor: "transparent"
-			}
-			PropertyChanges{ target: _leftIcon; color: _private.textColor }
-			PropertyChanges{ target: _rightIcon; color: _private.textColor }
-		},
-		State{
-			when: _root.type == MButton.Type.Outlined
-			name: "outlined"
-			PropertyChanges { target: _root; border.width: 1; }
-			PropertyChanges {
-				target: _private;
-				containsMouseColor: _root.accent.transparent.p8
-				backgroundColor: _root.enabled ? (mouseArea.containsMouse ? _private.containsMouseColor : "transparent") : "transparent"
-				textColor: _root.enabled ? _root.accent.main : UI.Theme.action.disabled
-				borderColor:  _root.enabled ? (_root.mouseArea.containsMouse ? _root.accent.main : _root.accent.transparent.p24) : UI.Theme.action.disabled
-			}
-			PropertyChanges{ target: _leftIcon; color: _private.textColor }
-			PropertyChanges{ target: _rightIcon; color: _private.textColor }
-		},
-		State{
-			when: _root.type == MButton.Type.Text
-			name: "text"
-			PropertyChanges { target: _root;  border.width: 0; }
-			PropertyChanges {
-				target: _private;
-				backgroundColor: mouseArea.containsMouse ? _root.accent.transparent.p8 : "transparent"
-				textColor:  _root.enabled ? _root.accent.main : UI.Theme.action.disabled
-				borderColor: "transparent"
-			}
-			PropertyChanges{ target: _leftIcon; color: _private.textColor }
-			PropertyChanges{ target: _rightIcon; color: _private.textColor }
-		},
-		State{
-			when: _root.type == MButton.Type.Soft
-			name: "soft"
-			PropertyChanges { target: _root; border.width: 0; }
-			PropertyChanges {
-				target: _private;
-				containsMouseColor: _root.accent.transparent.p32
-				backgroundColor: _root.enabled ? (mouseArea.containsMouse ? _private.containsMouseColor : _root.accent.transparent.p16) : UI.Theme.action.disabledBackground
-				textColor:  _root.enabled ? _root.accent.dark : UI.Theme.action.disabled
-				borderColor: "transparent"
-			}
-			PropertyChanges{ target: _leftIcon; color: _private.textColor }
-			PropertyChanges{ target: _rightIcon; color: _private.textColor }
-		},
-		State{
-			when: true
-			name: "custom"
-		}
-	]
-
 	QtObject{
 		id: _private
 
-		property color backgroundColor: _root.enabled ? UI.Theme.text.primary : UI.Theme.action.disabledBackground
-		property color textColor: _root.enabled ? UI.Theme.background.main : UI.Theme.action.disabled
-		property color borderColor: "transparent"
+		property color backgroundColor: {
+			switch (_root.type) {
+			case MButton.Type.Outlined:
+				return _root.enabled && mouseArea.containsMouse ? _private.containsMouseColor : "transparent"
+			case MButton.Type.Text:
+				return mouseArea.containsMouse ? _root.accent.transparent.p8 : "transparent"
+			case MButton.Type.Contained:
+			case MButton.Type.Soft:
+				if (!_root.enabled)
+					return UI.Theme.action.disabledBackground
+				if (mouseArea.containsMouse)
+					return _private.containsMouseColor
+				return _root.type == MButton.Type.Soft ? _root.accent.transparent.p16 : _root.accent.main
+			default:
+				return _root.enabled ? UI.Theme.text.primary : UI.Theme.action.disabledBackground
+			}
+		}
+		property color textColor: {
+			if (!_root.enabled)
+				return UI.Theme.action.disabled
+
+			switch (_root.type) {
+			case MButton.Type.Contained:
+				return _root.accent.contrastText
+			case MButton.Type.Outlined:
+			case MButton.Type.Text:
+				return _root.accent.main
+			case MButton.Type.Soft:
+				return _root.accent.dark
+			default:
+				return UI.Theme.background.main
+			}
+		}
+		property color borderColor: {
+			if (_root.type != MButton.Type.Outlined)
+				return "transparent"
+			if (!_root.enabled)
+				return UI.Theme.action.disabled
+			return mouseArea.containsMouse ? _root.accent.main : _root.accent.transparent.p24
+		}
 		property bool oneOrLessChildrenVisible: !_title.visible && (!_leftIcon.visible || !_rightIcon.visible)
-		property color containsMouseColor: UI.Theme.text.secondary
+		property color containsMouseColor: {
+			switch (_root.type) {
+			case MButton.Type.Contained:
+				return _root.accent.dark
+			case MButton.Type.Outlined:
+				return _root.accent.transparent.p8
+			case MButton.Type.Soft:
+				return _root.accent.transparent.p32
+			default:
+				return UI.Theme.text.secondary
+			}
+		}
 	}
 
 	Behavior on implicitWidth {
@@ -173,48 +161,47 @@ Rectangle {
 		ringColor: _root.accent.main
 	}
 
-	Rectangle {
-		id: _pressAndHoldAnimator
+	Loader {
+		active: _root.animatePressAndHold
+		height: _root.height
 
-		visible: _root.animatePressAndHold && width > 0
-		color: _private.containsMouseColor
-		radius: _root.radius
+		sourceComponent: Rectangle {
+			id: _pressAndHoldAnimator
 
-		anchors {
-			top: _root.top
-			bottom: _root.bottom
-			left: _root.left
+			visible: _root.animatePressAndHold && width > 0
+			color: _private.containsMouseColor
+			radius: _root.radius
+
+			states: [
+				State {
+					when: mouseArea.pressed && _root.animatePressAndHold
+					name: "growing"
+
+					PropertyChanges {
+						target: _pressAndHoldAnimator
+						width: _root.width
+					}
+				},
+				State {
+					when: !mouseArea.pressed && _root.animatePressAndHold
+					name: "shrinking"
+
+					PropertyChanges {
+						target: _pressAndHoldAnimator
+						width: 0
+					}
+				}
+			]
+
+			transitions: [
+				Transition {
+					from: "shrinking"
+					to: "growing"
+
+					NumberAnimation { target: _pressAndHoldAnimator; properties: "width"; duration: mouseArea.pressAndHoldInterval }
+				}
+			]
 		}
-
-		states: [
-			State {
-				when: mouseArea.pressed && _root.animatePressAndHold
-				name: "growing"
-
-				PropertyChanges {
-					target: _pressAndHoldAnimator
-					width: _root.width
-				}
-			},
-			State {
-				when: !mouseArea.pressed && _root.animatePressAndHold
-				name: "shrinking"
-
-				PropertyChanges {
-					target: _pressAndHoldAnimator
-					width: 0
-				}
-			}
-		]
-
-		transitions: [
-			Transition {
-				from: "shrinking"
-				to: "growing"
-
-				NumberAnimation { target: _pressAndHoldAnimator; properties: "width"; duration: mouseArea.pressAndHoldInterval }
-			}
-		]
 	}
 
 	RowLayout {

@@ -18,115 +18,79 @@ Rectangle {
 	property bool showPlaceholder: true
 	property bool acceptableInput: (rootItem && rootItem.acceptableInput !== undefined) ? rootItem.acceptableInput : true
 
+	enum Mode {
+		Disabled,
+		Error,
+		Focused,
+		Hovered,
+		Normal
+	}
+
 	radius: UI.Size.pixel8
 
 	border {
 		width: root.rootItem.type === TextField.Type.Outlined ? 1 : 0
-		color: root.theme.text.primary
+		color: {
+			switch (d.mode) {
+			case InputsBackground.Mode.Error:
+				return root.errorAccent.main
+			case InputsBackground.Mode.Focused:
+			case InputsBackground.Mode.Hovered:
+				return root.theme.text.primary
+			default:
+				return root.theme.action.disabledBackground
+			}
+		}
 	}
 
-	states: [
-		//Filled
-		State {
-			name: "disabled-filled"
-			when: (!root.rootItem.enabled && !root.ignoreDisabledColoring) && root.rootItem.type == TextField.Type.Filled
-			PropertyChanges { target: root; color: root.theme.action.disabledBackground; border { color: root.theme.action.disabledBackground } }
-			PropertyChanges { target: root.rootItem; color: root.theme.text.disabled; placeholderTextColor: root.theme.text.disabled }
-		},
-		State {
-			name: "error-filled"
-			when: !root.acceptableInput && root.rootItem.type == TextField.Type.Filled && !(root.rootItem instanceof Inputs.TextArea)
-			PropertyChanges { target: root; color: root.errorAccent.transparent.p8; border { color: root.errorAccent.main } }
-			PropertyChanges { target: root.rootItem; color: root.theme.text.primary; placeholderTextColor: root.errorAccent.main }
-		},
-		State {
-			name: "focused-filled"
-			when: root.rootItem.focus && root.rootItem.type == TextField.Type.Filled
-			PropertyChanges { target: root; color: root.theme.main.transparent.p16; border { color: root.theme.text.primary} }
-			PropertyChanges { target: root.rootItem; color: root.theme.text.primary; placeholderTextColor: root.theme.text.primary }
-		},
-		State {
-			name: "hovered-filled"
-			when: root.rootItem.hovered && root.rootItem.type == TextField.Type.Filled
-			PropertyChanges { target: root; color: root.theme.main.transparent.p16; border { color: root.theme.text.primary} }
-			PropertyChanges { target: root.rootItem; color: root.theme.text.primary; placeholderTextColor: root.theme.text.disabled }
-		},
-		State {
-			name: "normal-filled"
-			when: root.rootItem.type == TextField.Type.Filled
-			PropertyChanges { target: root; color: root.theme.main.transparent.p8; border { color: root.theme.action.disabledBackground} }
-			PropertyChanges { target: root.rootItem; color: root.theme.text.primary; placeholderTextColor: root.theme.text.disabled }
-		},
+	color: {
+		if (root.rootItem.type == TextField.Type.Outlined)
+			return root.theme.background.paper
+		if (root.rootItem.type != TextField.Type.Filled)
+			return "transparent"
 
-		//Outlined
-		State {
-			name: "disabled-outlined"
-			when: (!root.rootItem.enabled && !root.ignoreDisabledColoring) && root.rootItem.type == TextField.Type.Outlined
-			PropertyChanges { target: root; color: root.theme.background.paper; border { color: root.theme.action.disabledBackground } }
-			PropertyChanges { target: root.rootItem; color: root.theme.text.disabled; placeholderTextColor: root.theme.text.disabled }
-		},
-		State {
-			name: "error-outlined"
-			when: !root.acceptableInput && root.rootItem.type == TextField.Type.Outlined && !(root.rootItem instanceof Inputs.TextArea)
-			PropertyChanges { target: root; color: root.theme.background.paper; border { color: root.errorAccent.main } }
-			PropertyChanges { target: root.rootItem; color: root.theme.text.primary; placeholderTextColor: root.errorAccent.main }
-		},
-		State {
-			name: "focused-outlined"
-			when: root.rootItem.activeFocus && root.rootItem.type == TextField.Type.Outlined
-			PropertyChanges { target: root; color: root.theme.background.paper; border { color: root.theme.text.primary} }
-			PropertyChanges { target: root.rootItem; color: root.theme.text.primary; placeholderTextColor: root.theme.text.primary }
-		},
-		State {
-			name: "hovered-outlined"
-			when: root.rootItem.hovered && root.rootItem.type == TextField.Type.Outlined
-			PropertyChanges { target: root; color: root.theme.background.paper; border { color: root.theme.text.primary} }
-			PropertyChanges { target: root.rootItem; color: root.theme.text.primary; placeholderTextColor: root.theme.text.disabled }
-		},
-		State {
-			name: "normal-outlined"
-			when: root.rootItem.type == TextField.Type.Outlined
-			PropertyChanges { target: root; color: root.theme.background.paper; border { color: root.theme.action.disabledBackground} }
-			PropertyChanges { target: root.rootItem; color: root.theme.text.primary; placeholderTextColor: root.theme.text.disabled }
-		},
-
-		//Standard
-		State {
-			name: "disabled"
-			when: (!root.rootItem.enabled && !root.ignoreDisabledColoring)
-			PropertyChanges { target: root; color: "transparent"; border { color: root.theme.action.disabledBackground } }
-			PropertyChanges { target: root.rootItem; color: root.theme.text.disabled; placeholderTextColor: root.theme.text.disabled }
-		},
-		State {
-			name: "error"
-			when: !root.acceptableInput && !(root.rootItem instanceof Inputs.TextArea)
-			PropertyChanges { target: root; color: "transparent"; border { color: root.errorAccent.main } }
-			PropertyChanges { target: root.rootItem; color: root.theme.text.primary; placeholderTextColor: root.errorAccent.main }
-		},
-		State {
-			name: "focused"
-			when: root.rootItem.activeFocus
-			PropertyChanges { target: root; color: "transparent"; border { color: root.theme.text.primary} }
-			PropertyChanges { target: root.rootItem; color: root.theme.text.primary; placeholderTextColor: root.theme.text.primary }
-		},
-		State {
-			name: "hovered"
-			when: root.rootItem.hovered
-			PropertyChanges { target: root; color: "transparent"; border { color: root.theme.text.primary} }
-			PropertyChanges { target: root.rootItem; color: root.theme.text.primary; placeholderTextColor: root.theme.text.disabled }
-		},
-		State {
-			name: "normal"
-			when: true
-			PropertyChanges { target: root; color: "transparent"; border { color: root.theme.action.disabledBackground} }
-			PropertyChanges { target: root.rootItem; color: root.theme.text.primary; placeholderTextColor: root.theme.text.disabled }
+		switch (d.mode) {
+		case InputsBackground.Mode.Disabled:
+			return root.theme.action.disabledBackground
+		case InputsBackground.Mode.Error:
+			return root.errorAccent.transparent.p8
+		case InputsBackground.Mode.Normal:
+			return root.theme.main.transparent.p8
+		default:
+			return root.theme.main.transparent.p16
 		}
-	]
+	}
+
+	Binding {
+		target: root.rootItem
+		property: "color"
+		value: d.mode === InputsBackground.Mode.Disabled ? root.theme.text.disabled : root.theme.text.primary
+	}
+
+	Binding {
+		target: root.rootItem
+		property: "placeholderTextColor"
+		value: {
+			if (d.mode === InputsBackground.Mode.Error)
+				return root.errorAccent.main
+			return d.mode === InputsBackground.Mode.Focused ? root.theme.text.primary : root.theme.text.disabled
+		}
+	}
 
 	QtObject {
 		id: d
 
 		property real fontSize: 0
+
+		readonly property int mode: {
+			if (!root.rootItem.enabled && !root.ignoreDisabledColoring)
+				return InputsBackground.Mode.Disabled
+			if (!root.acceptableInput && !(root.rootItem instanceof Inputs.TextArea))
+				return InputsBackground.Mode.Error
+			if (root.rootItem.type == TextField.Type.Filled ? root.rootItem.focus : root.rootItem.activeFocus)
+				return InputsBackground.Mode.Focused
+			return root.rootItem.hovered ? InputsBackground.Mode.Hovered : InputsBackground.Mode.Normal
+		}
 
 		Component.onCompleted: fontSize = root.rootItem.font.pixelSize
 	}

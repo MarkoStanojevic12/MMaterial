@@ -8,39 +8,39 @@ Text {
 
     property string tooltipText: _root.text
     property bool showTooltip: _root.truncated
+    readonly property bool hovered: _root._hoverHandler?.hovered ?? false
 
-    // The popup is built the first time it is shown and then kept, so its exit fade still
-    // plays: a view full of texts that are never hovered creates no popups at all.
+    // Most texts fit and are never hovered, so the hover handler is built the first time a tooltip
+    // could be shown, and the popup the first time it is. Both are then kept, so its exit fade plays.
     property UI.TextToolTipSettings tooltip: UI.TextToolTipSettings {
-        id: _tooltip
-
         text: _root.tooltipText
-        visible: _hoverHandler.hovered && _root.showTooltip
+        visible: _root.hovered && _root.showTooltip
 
-        onVisibleChanged: if (_tooltip.visible) _tooltipLoader.active = true
-        Component.onCompleted: if (_tooltip.visible) _tooltipLoader.active = true
+        onVisibleChanged: _root._createToolTip()
     }
-    property alias hovered: _hoverHandler.hovered
+
+    property HoverHandler _hoverHandler: null
+    property Controls.MToolTip _toolTip: null
+
+    function _createHoverHandler() : void {
+        if (_root.showTooltip && !_root._hoverHandler)
+            _root._hoverHandler = UI.TextToolTipParts.hoverHandler.createObject(_root, {
+                enabled: Qt.binding(() => _root.showTooltip)
+            })
+    }
+
+    function _createToolTip() : void {
+        if (_root.tooltip.visible && !_root._toolTip)
+            _root._toolTip = UI.TextToolTipParts.toolTip.createObject(_root, {
+                parent: _root,
+                text: Qt.binding(() => _root.tooltip.text),
+                delay: Qt.binding(() => _root.tooltip.delay),
+                visible: Qt.binding(() => _root.tooltip.visible)
+            })
+    }
+
+    onShowTooltipChanged: _root._createHoverHandler()
 
 	color: UI.Theme.text.primary
     font.family: UI.Font.normal
-
-    HoverHandler{
-        id: _hoverHandler
-
-        enabled: _root.showTooltip
-    }
-
-    Loader {
-        id: _tooltipLoader
-
-        active: false
-
-        sourceComponent: Controls.MToolTip {
-            parent: _root
-            text: _tooltip.text
-            delay: _tooltip.delay
-            visible: _tooltip.visible
-        }
-    }
 }
