@@ -142,6 +142,7 @@ void LightIconMap::reload()
 
     const QRegularExpression re(uR"(\.)"_s + QRegularExpression::escape(prefix) + uR"(([A-Za-z0-9_\-]+):before\s*\{[^}]*content:\s*["']\\([0-9A-Fa-f]{4,6})["']\s*;[^}]*\})"_s);
 
+    QVariantHash icons;
     auto it = re.globalMatch(cssText);
     while (it.hasNext()) {
         const auto m = it.next();
@@ -159,6 +160,18 @@ void LightIconMap::reload()
         data->setType(IconData::Type::Light);
         data->setPath(glyph);
 
-        insert(name, QVariant::fromValue(static_cast<QObject *>(data)));
+        icons.insert(name, QVariant::fromValue(static_cast<QObject *>(data)));
+    }
+
+    if (icons.isEmpty())
+        return;
+
+    // One insert for the whole pack: adding the icons one by one rebuilds the map's meta-object each time.
+    insert(icons);
+
+    // Qt rejects the whole batch if a single name is reserved (such as "keys").
+    if (!value(icons.cbegin().key()).isValid()) {
+        for (auto icon = icons.cbegin(); icon != icons.cend(); ++icon)
+            insert(icon.key(), icon.value());
     }
 }

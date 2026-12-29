@@ -13,6 +13,7 @@ list(APPEND QML_UI_SINGLETONS
     BasicLightBlue.qml
     Size.qml
     IndeterminateClock.qml
+    TextToolTipParts.qml
 )
 
 list(APPEND UI_QML_FILES

@@ -28,7 +28,7 @@ Loader {
     Layout.preferredHeight: _root.size
     Layout.preferredWidth: _root.size
 
-	sourceComponent: iconData?.type == Media.IconData.Light ? lightIcon : heavyIcon
+	sourceComponent: !iconData ? null : iconData.type == Media.IconData.Light ? lightIcon : heavyIcon
     asynchronous: true
     // visible: _root.status == Loader.Ready
 
