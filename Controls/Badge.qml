@@ -42,8 +42,8 @@ Item {
                 target: _rootLoader
                 sourceComponent: _iconBadge
                 anchors{
-                    bottomMargin: -_icon.height * 0.47
-                    leftMargin: -_icon.width * 0.5
+                    bottomMargin: -_icon.height * 0.45
+                    leftMargin: -_icon.width * 0.36
                 }
             }
         }
@@ -77,7 +77,7 @@ Item {
         BadgeNumber{
             quantity: _root.quantity
             maxQuantity: _root.maxQuantity
-            pixelSize: _icon.height * 0.6
+            pixelSize: _icon.height * 0.4
             accent: _root.accent
         }
     }
