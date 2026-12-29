@@ -2,59 +2,48 @@ import QtQuick
 
 import MMaterial.UI as UI
 
-import QtQuick.Shapes 1.6
-
-Shape {
+Item {
     id: _root
+
+    property color color: UI.Theme.primary.main
+    property MBorder border: MBorder {}
+    property CornerRadii radius: CornerRadii {}
 
     implicitHeight: 50
     implicitWidth: 50
 
-    smooth: true
-    antialiasing: true
+    Rectangle {
+        id: _shape
 
-	property color color: UI.Theme.primary.main
-    property MBorder border: MBorder {}
-    property CornerRadii radius: CornerRadii {
-        topLeft: 0
-        topRight: 0
-        bottomLeft: 0
-        bottomRight: 0
-    }
+        // The border is centered on the item's edge, so half of it lies outside.
+        readonly property real borderWidth: Math.max(0, _root.border.width)
+        readonly property real overhang: _shape.borderWidth / 2
+        // An odd border would put the edges on half pixels, which draws uneven lines.
+        readonly property real wideOverhang: Math.ceil(_shape.overhang)
+        readonly property real narrowOverhang: _shape.borderWidth - _shape.wideOverhang
 
-    QtObject {
-        id: d
+        function outerRadius(radius: real) : real {
+            const inner = Math.min(radius, Math.min(_root.width, _root.height) / 2)
+            return inner > 0 ? inner + _shape.overhang : 0
+        }
 
-        property real rawTopLeftRadius: Math.min(_root.radius.topLeft, Math.min(_root.width, _root.height) / 2)
-        property real rawTopRightRadius: Math.min(_root.radius.topRight, Math.min(_root.width, _root.height) / 2)
-        property real rawBottomLeftRadius: Math.min(_root.radius.bottomLeft, Math.min(_root.width, _root.height) / 2)
-        property real rawBottomRightRadius: Math.min(_root.radius.bottomRight, Math.min(_root.width, _root.height) / 2)
-    }
+        anchors {
+            fill: _root
+            leftMargin: -_shape.wideOverhang
+            topMargin: -_shape.narrowOverhang
+            rightMargin: -_shape.narrowOverhang
+            bottomMargin: -_shape.wideOverhang
+        }
 
-    ShapePath {
-        strokeWidth: _root.border.width > 0 ? _root.border.width : -1
-        strokeColor: _root.border.color
-        fillColor: _root.color
+        color: _root.color
+        topLeftRadius: _shape.outerRadius(_root.radius.topLeft)
+        topRightRadius: _shape.outerRadius(_root.radius.topRight)
+        bottomLeftRadius: _shape.outerRadius(_root.radius.bottomLeft)
+        bottomRightRadius: _shape.outerRadius(_root.radius.bottomRight)
 
-        // Start just below the top left corner
-        startX: d.rawTopLeftRadius
-        startY: 0
-
-        // Draw top line to beginning of top right corner arc
-        PathLine { x: _root.width - d.rawTopRightRadius; y: 0 }
-        // Draw the top right corner arc
-        PathArc { x: _root.width; y: d.rawTopRightRadius; radiusX: d.rawTopRightRadius; radiusY: d.rawTopRightRadius }
-        // Draw right line to beginning of bottom right corner arc
-        PathLine { x: _root.width; y: _root.height - d.rawBottomRightRadius }
-        // Draw the bottom right corner arc
-        PathArc { x: _root.width - d.rawBottomRightRadius; y: _root.height; radiusX: d.rawBottomRightRadius; radiusY: d.rawBottomRightRadius }
-        // Draw bottom line to beginning of bottom left corner arc
-        PathLine { x: d.rawBottomLeftRadius; y: _root.height }
-        // Draw the bottom left corner arc
-        PathArc { x: 0; y: _root.height - d.rawBottomLeftRadius; radiusX: d.rawBottomLeftRadius; radiusY: d.rawBottomLeftRadius }
-        // Draw left line to close the shape back at the start
-        PathLine { x: 0; y: d.rawTopLeftRadius }
-        // Draw the top left corner arc
-        PathArc { x: d.rawTopLeftRadius; y: 0; radiusX: d.rawTopLeftRadius; radiusY: d.rawTopLeftRadius }
+        border {
+            width: _shape.borderWidth
+            color: _root.border.color
+        }
     }
 }
